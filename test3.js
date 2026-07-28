@@ -1,0 +1,1 @@
+fetch('http://localhost:3000').then(r => r.text()).then(html => { const match = html.match(/<link[^>]*rel="stylesheet"[^>]*href="([^"]+)"/); if(match) { fetch('http://localhost:3000' + match[1]).then(r => r.text()).then(css => console.log(css.substring(0, 500))) } }).catch(console.error)
