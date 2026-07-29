@@ -48,7 +48,7 @@ export default async function Home({ params }: { params: { provider: string } })
                  <div className="absolute -top-4 -right-4 md:-top-6 md:-right-6 z-30 bg-brand-white text-brand-dark border-3 border-brand-dark px-4 py-2 font-display text-lg md:text-xl uppercase shadow-solid rotate-6 animate-pulse flex items-center gap-2">
                    <span className="text-brand-red">🔥</span> LATEST UPDATE
                  </div>
-                 <AnimeCard provider={params.provider} anime={homeData.ongoing[0]} />
+                 <AnimeCard provider={params.provider} anime={homeData.ongoing[0]} isEpisode={true} />
                </div>
              )}
            </div>
@@ -69,7 +69,7 @@ export default async function Home({ params }: { params: { provider: string } })
         
         <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-4 md:gap-6">
           {homeData.ongoing.slice(1, 11).map(anime => (
-            <AnimeCard provider={params.provider} key={anime.slug} anime={anime} />
+            <AnimeCard provider={params.provider} key={anime.slug} anime={anime} isEpisode={true} />
           ))}
         </div>
 

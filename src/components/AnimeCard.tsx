@@ -45,7 +45,7 @@ export function AnimeCard({ anime, provider, className, isEpisode = false }: Ani
               <div className="manga-tag bg-brand-white shadow-solid text-brand-dark">
                 {anime.episode}
               </div>
-              {anime.status?.toLowerCase() === 'ongoing' && (
+              {(anime.status?.toLowerCase() === 'ongoing' || isEpisode) && (
                 <div className="manga-tag bg-brand-red shadow-solid text-brand-white animate-pulse">
                   NEW
                 </div>
