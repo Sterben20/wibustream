@@ -22,14 +22,7 @@ export default async function GenreSlugPage({
   const data = await api.getAnimeByGenre(params.slug, page);
   const formattedSlug = params.slug.split('-').join(' ').toUpperCase();
 
-  // Sort by rating (score) highest to lowest
-  if (data && data.animeList) {
-    data.animeList.sort((a, b) => {
-      const scoreA = parseFloat(a.score) || 0;
-      const scoreB = parseFloat(b.score) || 0;
-      return scoreB - scoreA;
-    });
-  }
+
 
   return (
     <div className="container mx-auto px-4 py-8">

@@ -17,8 +17,8 @@ export function Header() {
   // The tabs will just link to `/otakudesu`, `/samehadaku`, `/donghua`
 
   const providers = [
-    { id: 'otakudesu', label: 'OTAKUDESU' },
-    { id: 'samehadaku', label: 'SAMEHADAKU' },
+    { id: 'otakudesu', label: 'ANIME' },
+    // { id: 'samehadaku', label: 'SAMEHADAKU' },
     { id: 'donghua', label: 'DONGHUA' }
   ];
 
@@ -69,9 +69,9 @@ export function Header() {
                   href={targetHref}
                   className={cn(
                     "px-4 py-2 font-display text-sm md:text-lg uppercase transition-all whitespace-nowrap",
-                    isActive 
-                      ? "bg-brand-red text-white" 
-                      : "bg-transparent text-brand-dark hover:bg-brand-dark/10"
+                      isActive 
+                        ? "bg-brand-red text-white" 
+                        : "bg-transparent text-brand-dark hover:bg-brand-dark hover:text-white"
                   )}
                 >
                   {p.label}

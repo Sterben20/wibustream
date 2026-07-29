@@ -2,6 +2,7 @@ import { getApi, Provider } from '@/lib/api';
 import { AnimeCard } from '@/components/AnimeCard';
 import { GenreTag } from '@/components/GenreTag';
 import { ScheduleTabs } from '@/components/ScheduleTabs';
+import { GridParallax } from '@/components/GridParallax';
 import Link from 'next/link';
 
 export default async function Home({ params }: { params: { provider: string } }) {
@@ -22,7 +23,7 @@ export default async function Home({ params }: { params: { provider: string } })
       <section className="relative border-4 border-brand-dark bg-brand-white shadow-[8px_8px_0px_0px_rgba(10,12,16,1)] overflow-hidden">
         {/* Decorative elements */}
         <div className="absolute top-0 right-0 w-64 h-64 bg-brand-red rounded-full blur-3xl opacity-20 -translate-y-1/2 translate-x-1/4 pointer-events-none"></div>
-        <div className="absolute inset-0 crosshair-pattern opacity-10 pointer-events-none"></div>
+        <GridParallax />
         
         <div className="relative z-10 p-8 md:p-16 flex flex-col md:flex-row items-center gap-8">
            <div className="flex-1 space-y-6 relative">
@@ -43,7 +44,12 @@ export default async function Home({ params }: { params: { provider: string } })
            
            <div className="w-full md:w-1/3 relative z-10 rotate-2 hover:rotate-0 transition-transform duration-300">
              {homeData.ongoing[0] && (
-               <AnimeCard provider={params.provider} anime={homeData.ongoing[0]} />
+               <div className="relative mt-6 md:mt-0">
+                 <div className="absolute -top-4 -right-4 md:-top-6 md:-right-6 z-30 bg-brand-white text-brand-dark border-3 border-brand-dark px-4 py-2 font-display text-lg md:text-xl uppercase shadow-solid rotate-6 animate-pulse flex items-center gap-2">
+                   <span className="text-brand-red">🔥</span> LATEST UPDATE
+                 </div>
+                 <AnimeCard provider={params.provider} anime={homeData.ongoing[0]} />
+               </div>
              )}
            </div>
         </div>

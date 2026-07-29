@@ -1,6 +1,7 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
+import { Maximize } from 'lucide-react';
 
 interface Server {
   serverId: string;
@@ -18,6 +19,16 @@ export function ServerSelector({ servers, initialVideoUrl, provider }: ServerSel
   const [activeServer, setActiveServer] = useState(0);
   const [videoUrl, setVideoUrl] = useState(initialVideoUrl);
   const [loading, setLoading] = useState(false);
+  const playerRef = useRef<HTMLDivElement>(null);
+
+  const toggleFullscreen = () => {
+    if (!playerRef.current) return;
+    if (document.fullscreenElement) {
+      document.exitFullscreen();
+    } else {
+      playerRef.current.requestFullscreen();
+    }
+  };
 
   useEffect(() => {
     setVideoUrl(initialVideoUrl);
@@ -55,7 +66,10 @@ export function ServerSelector({ servers, initialVideoUrl, provider }: ServerSel
   return (
     <div className="w-full">
       {/* Video Player */}
-      <div className="aspect-video w-full bg-black mb-4 border-4 border-brand-dark shadow-[8px_8px_0px_0px_var(--shadow-color)] relative overflow-hidden">
+      <div 
+        ref={playerRef}
+        className="aspect-[4/3] md:aspect-video w-full bg-black mb-4 border-4 border-brand-dark shadow-[8px_8px_0px_0px_var(--shadow-color)] relative overflow-hidden"
+      >
         {/* CRT scan line overlay */}
         <div className="absolute inset-0 bg-[linear-gradient(transparent_50%,rgba(0,0,0,0.1)_50%)] bg-[length:100%_4px] pointer-events-none z-20"></div>
         
@@ -80,8 +94,17 @@ export function ServerSelector({ servers, initialVideoUrl, provider }: ServerSel
         )}
       </div>
 
-      {/* Server/Quality Selector */}
-      {servers.length > 0 && (
+      {/* Fullscreen & Server/Quality Selector */}
+      <div className="flex flex-col md:flex-row gap-4 mb-4 items-start md:items-center justify-between">
+        <button 
+          onClick={toggleFullscreen}
+          className="flex items-center gap-2 font-mono font-bold text-xs bg-brand-dark text-white px-4 py-2 hover:bg-brand-red transition-colors shadow-solid"
+        >
+          <Maximize size={16} />
+          FULLSCREEN
+        </button>
+
+        {servers.length > 0 && (
         <div className="mb-4">
           <div className="flex items-center gap-2 mb-3">
             <span className="w-3 h-3 bg-brand-red inline-block"></span>
@@ -106,7 +129,8 @@ export function ServerSelector({ servers, initialVideoUrl, provider }: ServerSel
             ))}
           </div>
         </div>
-      )}
+        )}
+      </div>
 
       {/* External link fallback */}
       {videoUrl && (

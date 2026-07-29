@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { AnimeBasic } from '@/lib/api';
 import { cn } from '@/lib/utils';
 import { Play } from 'lucide-react';
+import { DynamicRating } from './DynamicRating';
 
 interface AnimeCardProps {
   anime: AnimeBasic;
@@ -40,9 +41,16 @@ export function AnimeCard({ anime, provider, className, isEpisode = false }: Ani
             </div>
           )}
           {anime.episode && (
-            <div className="manga-tag bg-brand-white shadow-solid text-brand-dark">
-              {anime.episode}
-            </div>
+            <>
+              <div className="manga-tag bg-brand-white shadow-solid text-brand-dark">
+                {anime.episode}
+              </div>
+              {anime.status?.toLowerCase() === 'ongoing' && (
+                <div className="manga-tag bg-brand-red shadow-solid text-brand-white animate-pulse">
+                  NEW
+                </div>
+              )}
+            </>
           )}
         </div>
 
@@ -58,11 +66,18 @@ export function AnimeCard({ anime, provider, className, isEpisode = false }: Ani
           <h3 className="font-display text-lg leading-tight line-clamp-2 truncate whitespace-normal">
             {anime.title}
           </h3>
-          {anime.type && (
-            <p className="font-mono text-xs text-brand-dark mt-1 opacity-70">
-              {anime.type}
-            </p>
-          )}
+          <div className="flex items-center justify-between mt-1">
+            {anime.type && (
+              <p className="font-mono text-xs text-brand-dark opacity-70">
+                {anime.type}
+              </p>
+            )}
+            <DynamicRating 
+              title={anime.title} 
+              initialScore={anime.score} 
+              className="font-mono text-xs font-bold text-brand-red" 
+            />
+          </div>
         </div>
       </div>
       
@@ -77,15 +92,11 @@ export function AnimeCard({ anime, provider, className, isEpisode = false }: Ani
               {anime.type}
             </span>
           )}
-          {anime.score ? (
-            <span className="font-mono text-xs font-bold text-brand-red">
-              ★ {anime.score}
-            </span>
-          ) : (
-            <span className="font-mono text-xs font-bold text-brand-dark/50">
-              ★ N/A
-            </span>
-          )}
+          <DynamicRating 
+            title={anime.title} 
+            initialScore={anime.score} 
+            className="font-mono text-xs font-bold text-brand-red" 
+          />
         </div>
       </div>
     </Link>

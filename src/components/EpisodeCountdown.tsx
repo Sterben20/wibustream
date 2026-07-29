@@ -28,7 +28,7 @@ export function EpisodeCountdown({ title }: CountdownProps) {
             setLoading(false);
             return true;
           }
-        } catch (e) {
+        } catch {
           // invalid JSON cache, ignore
         }
       }

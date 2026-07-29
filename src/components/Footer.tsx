@@ -31,7 +31,7 @@ export function Footer() {
       </div>
       
       <div className="container mx-auto px-4 mt-12 pt-6 border-t-2 border-brand-dark/10 flex justify-between items-center font-mono text-xs uppercase opacity-60">
-        <p>&copy; {new Date().getFullYear()} WIBU. All rights reserved.</p>
+        <p>&copy; {new Date().getFullYear()} WIBU BY ZENITH. All rights reserved.</p>
         <p className="hidden sm:block">MADE BETTER THAN BEFORE</p>
       </div>
     </footer>

@@ -29,6 +29,15 @@ const config: Config = {
       boxShadow: {
         'solid': '4px 4px 0px 0px var(--shadow-color)',
         'solid-lg': '8px 8px 0px 0px var(--shadow-color)',
+      },
+      keyframes: {
+        'grid-pan': {
+          '0%': { backgroundPosition: '0 0' },
+          '100%': { backgroundPosition: '20px 20px' },
+        }
+      },
+      animation: {
+        'grid-pan': 'grid-pan 1s linear infinite',
       }
     },
   },

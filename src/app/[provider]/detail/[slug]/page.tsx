@@ -7,6 +7,7 @@ import { Download } from 'lucide-react';
 import { BackButton } from '@/components/BackButton';
 import { EpisodeCountdown } from '@/components/EpisodeCountdown';
 import { cn } from '@/lib/utils';
+import { DynamicRating } from '@/components/DynamicRating';
 
 export async function generateMetadata({ params }: { params: { provider: string, slug: string } }): Promise<Metadata> {
   try {
@@ -72,11 +73,11 @@ export default async function AnimeDetailPage({ params }: { params: { provider: 
               priority
               sizes="(max-width: 768px) 100vw, (max-width: 1200px) 33vw, 25vw"
             />
-            {anime.score && (
-              <div className="absolute top-2 right-2 manga-tag bg-brand-red text-white shadow-solid text-lg">
-                ★ {anime.score}
-              </div>
-            )}
+            <DynamicRating 
+              title={anime.title} 
+              initialScore={anime.score} 
+              className="absolute top-2 right-2 manga-tag bg-brand-red text-white shadow-solid text-lg" 
+            />
           </div>
           {batchData && batchData.url && (
             <a 
@@ -97,21 +98,21 @@ export default async function AnimeDetailPage({ params }: { params: { provider: 
           <div className="flex flex-wrap gap-2 mb-6">
             <div className={cn(
               "manga-tag text-white",
-              anime.status.toLowerCase() === 'ongoing' ? 'bg-brand-red' : 'bg-brand-dark'
+              anime.status?.toLowerCase() === 'ongoing' ? 'bg-brand-red' : 'bg-brand-dark'
             )}>{anime.status}</div>
             <div className="manga-tag bg-brand-white text-brand-dark">{anime.type}</div>
             <div className="manga-tag bg-brand-white text-brand-dark">{anime.duration}</div>
           </div>
 
           {/* Countdown widget only if Ongoing */}
-          {anime.status.toLowerCase() === 'ongoing' && (
+          {anime.status?.toLowerCase() === 'ongoing' && (
             <div className="mb-6">
               <EpisodeCountdown title={anime.title} />
             </div>
           )}
 
           <div className="flex flex-wrap gap-2 mb-8">
-            {anime.genres.map(g => (
+            {anime.genres?.map(g => (
               <GenreTag provider={params.provider} key={g.slug} name={g.name} slug={g.slug} />
             ))}
           </div>
