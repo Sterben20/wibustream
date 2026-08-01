@@ -38,6 +38,10 @@ const config: Config = {
       },
       animation: {
         'grid-pan': 'grid-pan 1s linear infinite',
+      },
+      cursor: {
+        default: 'url(/kaomoji.svg) 5 16, auto',
+        pointer: 'url(/kaomoji-hover.svg) 5 16, pointer',
       }
     },
   },

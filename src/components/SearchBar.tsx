@@ -84,7 +84,7 @@ export function SearchBar({ className }: { className?: string }) {
       </form>
 
       {isOpen && query.length >= 3 && (
-        <div className="absolute top-full right-0 mt-2 w-[300px] md:w-[400px] bg-brand-white border-3 border-brand-dark shadow-solid overflow-hidden flex flex-col">
+        <div className="absolute top-full left-1/2 -translate-x-1/2 md:translate-x-0 md:left-auto md:right-0 mt-2 w-[calc(100vw-2rem)] max-w-[340px] md:max-w-none md:w-[400px] bg-brand-white border-3 border-brand-dark shadow-solid overflow-hidden flex flex-col z-[100]">
           {isSearching ? (
              <div className="p-4 text-center font-mono text-sm">Searching...</div>
           ) : results.length > 0 ? (

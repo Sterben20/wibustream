@@ -29,14 +29,16 @@ export function DynamicRating({ title, initialScore, className, showStar = true 
     }
 
     const cleanTitle = title
+      .replace(/Subtitle Indonesia/gi, "")
       .replace(/Sub Indo/gi, "")
+      .replace(/Episode \d+/gi, "")
       .replace(/Season \d+/gi, "")
       .replace(/S\d+/gi, "")
       .replace(/\(TV\)/gi, "")
       .replace(/Part \d+/gi, "")
       .trim();
 
-    const cacheKey = `wibu_mal_rating_${cleanTitle}`;
+    const cacheKey = `wibu_anilist_rating_${cleanTitle}`;
     
     const checkCache = () => {
       const cached = localStorage.getItem(cacheKey);
@@ -64,44 +66,47 @@ export function DynamicRating({ title, initialScore, className, showStar = true 
     // Use IntersectionObserver to only fetch when the card is in viewport
     const observer = new IntersectionObserver((entries) => {
       if (entries[0].isIntersecting) {
-        // Stop observing once it's in view to prevent refetching if scrolling up and down
         observer.disconnect();
         
-        // Add a random delay between 500ms and 3500ms to stagger requests and avoid Jikan 3req/sec rate limit
-        const staggeredDelay = Math.floor(Math.random() * 3000) + 500;
+        // Random delay to avoid hitting AniList rate limits (90/min)
+        const staggeredDelay = Math.floor(Math.random() * 2000) + 100;
         
         timeoutId = setTimeout(() => {
           if (!isMounted) return;
           
-          fetch(`https://api.jikan.moe/v4/anime?q=${encodeURIComponent(cleanTitle)}&limit=1`)
-            .then(res => {
-              if (res.status === 429) {
-                console.warn("Jikan API rate limit reached for", cleanTitle);
-                return null;
+          const query = `
+            query ($search: String) {
+              Media (search: $search, type: ANIME, sort: SEARCH_MATCH) {
+                averageScore
               }
+            }
+          `;
+
+          fetch("https://graphql.anilist.co", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "Accept": "application/json",
+            },
+            body: JSON.stringify({ query, variables: { search: cleanTitle } })
+          })
+            .then(res => {
+              if (!res.ok) throw new Error("AniList API Error");
               return res.json();
             })
             .then(data => {
               if (!isMounted) return;
               
-              if (data && data.data && data.data.length > 0) {
-                const fetchedScore = data.data[0].score;
-                if (fetchedScore) {
-                  const scoreStr = fetchedScore.toString();
-                  setScore(scoreStr);
-                  localStorage.setItem(cacheKey, JSON.stringify({
-                    score: scoreStr,
-                    timestamp: Date.now()
-                  }));
-                } else {
-                  // Anime found but no score available yet
-                  localStorage.setItem(cacheKey, JSON.stringify({
-                    score: null,
-                    timestamp: Date.now()
-                  }));
-                }
+              const fetchedScore = data?.data?.Media?.averageScore;
+              if (fetchedScore) {
+                // AniList returns 0-100, we want 0.0-10.0
+                const scoreStr = (fetchedScore / 10).toFixed(2);
+                setScore(scoreStr);
+                localStorage.setItem(cacheKey, JSON.stringify({
+                  score: scoreStr,
+                  timestamp: Date.now()
+                }));
               } else {
-                 // Not found, cache null to avoid refetching
                  localStorage.setItem(cacheKey, JSON.stringify({
                     score: null,
                     timestamp: Date.now()
@@ -109,7 +114,7 @@ export function DynamicRating({ title, initialScore, className, showStar = true 
               }
             })
             .catch(err => {
-              console.error("Failed to fetch MAL rating for", cleanTitle, err);
+              console.error("Failed to fetch AniList rating for", cleanTitle, err);
             })
             .finally(() => {
               if (isMounted) setLoading(false);

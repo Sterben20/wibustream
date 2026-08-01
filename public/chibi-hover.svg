@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 36 36">
+  <g transform="translate(18, 18)">
+    <!-- Back Hair & Twin Tails -->
+    <path d="M-9 -2 Q-14 8 -16 12 Q-12 8 -8 4 Z" fill="#f472b6"/>
+    <path d="M9 -2 Q14 8 16 12 Q12 8 8 4 Z" fill="#f472b6"/>
+    <path d="M-12 -2 A 12 12 0 0 1 12 -2" fill="#f472b6"/>
+    
+    <!-- Face -->
+    <circle cx="0" cy="4" r="9" fill="#ffedd5"/>
+    
+    <!-- Blush (Brighter for hover) -->
+    <ellipse cx="-5" cy="6" rx="3" ry="1.5" fill="#fca5a5"/>
+    <ellipse cx="5" cy="6" rx="3" ry="1.5" fill="#fca5a5"/>
+    
+    <!-- Eyes (Happy closed shape ^ ^ ) -->
+    <path d="M-6 4 Q-4 1 -2 4" fill="none" stroke="#312e81" stroke-width="1.2" stroke-linecap="round"/>
+    <path d="M2 4 Q4 1 6 4" fill="none" stroke="#312e81" stroke-width="1.2" stroke-linecap="round"/>
+    
+    <!-- Mouth (Open Happy) -->
+    <path d="M-2 7 Q0 7 2 7 Q0 11 -2 7" fill="#ef4444" stroke="#1e293b" stroke-width="0.5"/>
+    
+    <!-- Front Bangs -->
+    <path d="M-10 0 Q-8 -6 -3 -4 Q0 -10 3 -4 Q8 -6 10 0 Q6 -3 3 -2 Q0 -6 -3 -2 Q-6 -3 -10 0" fill="#ec4899"/>
+    
+    <!-- Hair Bow -->
+    <path d="M-3 -9 L-7 -12 L-1 -11 Z" fill="#ef4444"/>
+    <path d="M3 -9 L7 -12 L1 -11 Z" fill="#ef4444"/>
+    <circle cx="0" cy="-10" r="1.5" fill="#b91c1c"/>
+  </g>
+</svg>

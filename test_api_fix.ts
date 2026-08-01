@@ -1,1 +1,0 @@
-import { api } from './src/lib/api'; api.getEpisodeDetail('brhwc-episode-1-sub-indo').then(r => console.log(r.servers)).catch(console.error)

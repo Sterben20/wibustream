@@ -21,21 +21,57 @@ export function ServerSelector({ servers, initialVideoUrl, provider }: ServerSel
   const [loading, setLoading] = useState(false);
   const playerRef = useRef<HTMLDivElement>(null);
 
-  const toggleFullscreen = () => {
+  const toggleFullscreen = async () => {
     if (!playerRef.current) return;
-    if (document.fullscreenElement) {
-      document.exitFullscreen();
-    } else {
-      playerRef.current.requestFullscreen();
-    }
+    try {
+      if (document.fullscreenElement) {
+        await document.exitFullscreen();
+        if (screen.orientation && screen.orientation.unlock) {
+          screen.orientation.unlock();
+        }
+      } else {
+        await playerRef.current.requestFullscreen();
+        // @ts-expect-error: lock is not in standard DOM types yet
+        if (screen.orientation && screen.orientation.lock) {
+          // @ts-expect-error: lock is not in standard DOM types yet
+          screen.orientation.lock('landscape').catch(() => {});
+        }
+      }
+    } catch {}
   };
+
+  useEffect(() => {
+    const handleFullscreenChange = () => {
+      try {
+        if (document.fullscreenElement) {
+          // @ts-expect-error: lock is not in standard DOM types yet
+          if (screen.orientation && screen.orientation.lock) {
+            // @ts-expect-error: lock is not in standard DOM types yet
+            screen.orientation.lock('landscape').catch(() => {});
+          }
+        } else {
+          if (screen.orientation && screen.orientation.unlock) {
+            screen.orientation.unlock();
+          }
+        }
+      } catch {}
+    };
+
+    document.addEventListener('fullscreenchange', handleFullscreenChange);
+    document.addEventListener('webkitfullscreenchange', handleFullscreenChange);
+    
+    return () => {
+      document.removeEventListener('fullscreenchange', handleFullscreenChange);
+      document.removeEventListener('webkitfullscreenchange', handleFullscreenChange);
+    };
+  }, []);
 
   useEffect(() => {
     setVideoUrl(initialVideoUrl);
   }, [initialVideoUrl]);
 
   const handleServerChange = async (index: number) => {
-    if (index === activeServer) return;
+    if (index === activeServer && videoUrl) return;
     setActiveServer(index);
     setLoading(true);
 
@@ -71,7 +107,7 @@ export function ServerSelector({ servers, initialVideoUrl, provider }: ServerSel
         className="aspect-[4/3] md:aspect-video w-full bg-black mb-4 border-4 border-brand-dark shadow-[8px_8px_0px_0px_var(--shadow-color)] relative overflow-hidden"
       >
         {/* CRT scan line overlay */}
-        <div className="absolute inset-0 bg-[linear-gradient(transparent_50%,rgba(0,0,0,0.1)_50%)] bg-[length:100%_4px] pointer-events-none z-20"></div>
+        <div className="hidden md:block absolute inset-0 bg-[linear-gradient(transparent_50%,rgba(0,0,0,0.1)_50%)] bg-[length:100%_4px] pointer-events-none z-20"></div>
         
         {loading ? (
           <div className="absolute inset-0 flex items-center justify-center bg-brand-white">
@@ -88,8 +124,9 @@ export function ServerSelector({ servers, initialVideoUrl, provider }: ServerSel
             sandbox="allow-same-origin allow-scripts allow-forms"
           />
         ) : (
-          <div className="absolute inset-0 flex items-center justify-center font-display text-2xl md:text-4xl text-brand-dark bg-brand-white">
-            VIDEO NOT FOUND
+          <div className="absolute inset-0 flex flex-col items-center justify-center text-center p-4 bg-brand-white font-mono">
+            <span className="font-display text-2xl md:text-4xl text-brand-dark mb-2">SERVER UNAVAILABLE</span>
+            <span className="text-sm opacity-70">The selected server failed to load. Please try selecting a different server below.</span>
           </div>
         )}
       </div>

@@ -8,6 +8,7 @@ import { BackButton } from '@/components/BackButton';
 import { EpisodeCountdown } from '@/components/EpisodeCountdown';
 import { cn } from '@/lib/utils';
 import { DynamicRating } from '@/components/DynamicRating';
+import { WatchlistButton } from '@/components/WatchlistButton';
 
 export async function generateMetadata({ params }: { params: { provider: string, slug: string } }): Promise<Metadata> {
   try {
@@ -89,6 +90,19 @@ export default async function AnimeDetailPage({ params }: { params: { provider: 
               <Download size={18} /> BATCH DOWNLOAD
             </a>
           )}
+          <div className="mt-4">
+            <WatchlistButton 
+              anime={{
+                title: anime.title,
+                slug: params.slug,
+                poster: anime.poster,
+                status: anime.status,
+                type: anime.type,
+                provider: params.provider
+              }}
+              className="w-full"
+            />
+          </div>
         </div>
 
         {/* Info */}
@@ -120,8 +134,29 @@ export default async function AnimeDetailPage({ params }: { params: { provider: 
           <div className="mb-8 p-6 border-4 border-brand-dark bg-brand-white shadow-[8px_8px_0px_0px_rgba(10,12,16,1)] relative">
             <div className="absolute inset-0 dot-pattern opacity-10 pointer-events-none"></div>
             <h3 className="font-display text-2xl mb-4 relative z-10">SYNOPSIS</h3>
-            <p className="font-sans leading-relaxed relative z-10">{anime.synopsis}</p>
+            <p className="font-sans leading-relaxed relative z-10 whitespace-pre-line">{anime.synopsis}</p>
           </div>
+          
+          {anime.connections && anime.connections.length > 0 && (
+            <div className="mb-8 p-6 border-4 border-brand-dark bg-brand-white shadow-[8px_8px_0px_0px_rgba(10,12,16,1)] relative">
+              <div className="absolute inset-0 dot-pattern opacity-10 pointer-events-none"></div>
+              <h3 className="font-display text-2xl mb-4 relative z-10 flex items-center gap-2">
+                <span className="w-3 h-3 bg-brand-red inline-block rotate-45"></span>
+                RELATED ANIME
+              </h3>
+              <div className="flex flex-col gap-2 relative z-10">
+                {anime.connections.map((c, i) => (
+                  <a 
+                    key={i} 
+                    href={`/${params.provider}/detail/${c.slug}`}
+                    className="font-mono text-sm border-l-4 border-brand-dark pl-3 py-1 hover:border-brand-red hover:text-brand-red transition-colors"
+                  >
+                    {c.title}
+                  </a>
+                ))}
+              </div>
+            </div>
+          )}
           
           <div className="grid grid-cols-2 gap-4 font-mono text-sm uppercase">
             <div className="border-l-4 border-brand-red pl-3">

@@ -1,1 +1,0 @@
-fetch('http://localhost:3000').then(r => r.text()).then(html => { const match = html.match(/<link[^>]*rel="stylesheet"[^>]*href="([^"]+)"/); if(match) { fetch('http://localhost:3000' + match[1]).then(r => r.text()).then(css => console.log('Contains bg-brand-light:', css.includes('bg-brand-light'))) } }).catch(console.error)

@@ -1,8 +1,9 @@
 "use client";
 
-import { usePathname, useRouter, useSearchParams } from 'next/navigation';
+import { usePathname, useSearchParams } from 'next/navigation';
 import { cn } from '@/lib/utils';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
+import Link from 'next/link';
 
 interface PaginationProps {
   currentPage: number;
@@ -13,7 +14,6 @@ interface PaginationProps {
 export function Pagination({ currentPage, maxPage, className }: PaginationProps) {
   const pathname = usePathname();
   const searchParams = useSearchParams();
-  const router = useRouter();
 
   if (maxPage <= 1) return null;
 
@@ -21,10 +21,6 @@ export function Pagination({ currentPage, maxPage, className }: PaginationProps)
     const params = new URLSearchParams(searchParams);
     params.set('page', pageNumber.toString());
     return `${pathname}?${params.toString()}`;
-  };
-
-  const handlePageChange = (page: number) => {
-    router.push(createPageURL(page));
   };
 
   const generatePagination = () => {
@@ -48,36 +44,46 @@ export function Pagination({ currentPage, maxPage, className }: PaginationProps)
 
   return (
     <div className={cn("flex items-center justify-center gap-2 my-8 font-mono", className)}>
-      <button
-        onClick={() => handlePageChange(currentPage - 1)}
-        disabled={currentPage <= 1}
-        className="w-10 h-10 flex items-center justify-center border-3 border-brand-dark bg-brand-white disabled:opacity-50 disabled:cursor-not-allowed hover:bg-brand-dark hover:text-brand-light transition-colors"
-      >
-        <ChevronLeft size={20} />
-      </button>
+      {currentPage <= 1 ? (
+        <span className="w-10 h-10 flex items-center justify-center border-3 border-brand-dark bg-brand-white opacity-50 cursor-not-allowed">
+          <ChevronLeft size={20} />
+        </span>
+      ) : (
+        <Link
+          href={createPageURL(currentPage - 1)}
+          className="w-10 h-10 flex items-center justify-center border-3 border-brand-dark bg-brand-white hover:bg-brand-dark hover:text-brand-light transition-colors"
+        >
+          <ChevronLeft size={20} />
+        </Link>
+      )}
 
       {generatePagination().map((page) => (
-        <button
+        <Link
           key={page}
-          onClick={() => handlePageChange(page)}
+          href={createPageURL(page)}
           className={cn(
             "w-10 h-10 flex items-center justify-center border-3 font-bold transition-colors",
             currentPage === page
-              ? "border-brand-red bg-brand-red text-white"
+              ? "border-brand-red bg-brand-red text-white pointer-events-none"
               : "border-brand-dark bg-brand-white hover:bg-brand-dark hover:text-brand-light"
           )}
         >
           {page}
-        </button>
+        </Link>
       ))}
 
-      <button
-        onClick={() => handlePageChange(currentPage + 1)}
-        disabled={currentPage >= maxPage}
-        className="w-10 h-10 flex items-center justify-center border-3 border-brand-dark bg-brand-white disabled:opacity-50 disabled:cursor-not-allowed hover:bg-brand-dark hover:text-brand-light transition-colors"
-      >
-        <ChevronRight size={20} />
-      </button>
+      {currentPage >= maxPage ? (
+        <span className="w-10 h-10 flex items-center justify-center border-3 border-brand-dark bg-brand-white opacity-50 cursor-not-allowed">
+          <ChevronRight size={20} />
+        </span>
+      ) : (
+        <Link
+          href={createPageURL(currentPage + 1)}
+          className="w-10 h-10 flex items-center justify-center border-3 border-brand-dark bg-brand-white hover:bg-brand-dark hover:text-brand-light transition-colors"
+        >
+          <ChevronRight size={20} />
+        </Link>
+      )}
     </div>
   );
 }

@@ -1,6 +1,8 @@
-import { getApi, Provider } from '@/lib/api';
+import { getApi, Provider, AnimeBasic } from '@/lib/api';
 import { AnimeCard } from '@/components/AnimeCard';
 import { Pagination } from '@/components/Pagination';
+
+export const dynamic = 'force-dynamic';
 
 export const metadata = {
   title: 'Completed Anime | WIBU',
@@ -15,7 +17,12 @@ export default async function CompletePage({
 }) {
   const page = Number(searchParams.page) || 1;
   const api = getApi(params.provider as Provider);
-  const data = await api.getCompleteAnime(page);
+  let data = { animeList: [] as AnimeBasic[], maxPage: 1 };
+  try {
+    data = await api.getCompleteAnime(page);
+  } catch (error) {
+    console.error(`Failed to fetch complete anime for ${params.provider}:`, error);
+  }
 
   // Sort alphabetically A-Z
   if (data && data.animeList) {

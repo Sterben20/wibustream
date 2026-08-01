@@ -1,7 +1,9 @@
 import { Metadata } from 'next';
-import { getApi, Provider } from '@/lib/api';
+import { getApi, Provider, AnimeBasic } from '@/lib/api';
 import { AnimeCard } from '@/components/AnimeCard';
 import { Pagination } from '@/components/Pagination';
+
+export const dynamic = 'force-dynamic';
 
 export async function generateMetadata({ params }: { params: { provider: string, slug: string } }): Promise<Metadata> {
   const formattedSlug = params.slug.split('-').join(' ').toUpperCase();
@@ -19,7 +21,12 @@ export default async function GenreSlugPage({
 }) {
   const page = Number(searchParams.page) || 1;
   const api = getApi(params.provider as Provider);
-  const data = await api.getAnimeByGenre(params.slug, page);
+  let data = { animeList: [] as AnimeBasic[], maxPage: 1 };
+  try {
+    data = await api.getAnimeByGenre(params.slug, page);
+  } catch (error) {
+    console.error(`Failed to fetch genre anime for ${params.provider}:`, error);
+  }
   const formattedSlug = params.slug.split('-').join(' ').toUpperCase();
 
 

@@ -37,6 +37,12 @@ const nextConfig = {
         hostname: 's4.anilist.co',
         port: '',
         pathname: '/**',
+      },
+      {
+        protocol: 'https',
+        hostname: 'anoboy.be',
+        port: '',
+        pathname: '/**',
       }
     ],
   },

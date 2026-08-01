@@ -1,4 +1,4 @@
-import { getApi, Provider } from '@/lib/api';
+import { getApi, Provider, AnimeBasic, Genre, ScheduleData } from '@/lib/api';
 import { AnimeCard } from '@/components/AnimeCard';
 import { GenreTag } from '@/components/GenreTag';
 import { ScheduleTabs } from '@/components/ScheduleTabs';
@@ -8,13 +8,30 @@ import Link from 'next/link';
 export default async function Home({ params }: { params: { provider: string } }) {
   const api = getApi(params.provider as Provider);
   
-  const [homeData, genres, schedule] = await Promise.all([
-    api.getHome(),
-    api.getGenres(),
-    api.getSchedule(),
-  ]);
+  let homeData = { ongoing: [] as AnimeBasic[], complete: [] as AnimeBasic[] };
+  let genres = [] as Genre[];
+  let schedule = [] as ScheduleData[];
+
+  try {
+    homeData = await api.getHome();
+  } catch (err) {
+    console.error("Home API Error:", err);
+  }
+
+  try {
+    genres = await api.getGenres();
+  } catch (err) {
+    console.error("Genres API Error:", err);
+  }
+
+  try {
+    schedule = await api.getSchedule();
+  } catch (err) {
+    console.error("Schedule API Error:", err);
+  }
 
   const topGenres = genres.slice(0, 15);
+  const getIsEpisode = (slug: string) => params.provider === 'anoboy' || !!(slug.includes('episode') && params.provider !== 'otakudesu');
 
   return (
     <div className="container mx-auto px-4 py-8 flex flex-col gap-16">
@@ -48,7 +65,7 @@ export default async function Home({ params }: { params: { provider: string } })
                  <div className="absolute -top-4 -right-4 md:-top-6 md:-right-6 z-30 bg-brand-white text-brand-dark border-3 border-brand-dark px-4 py-2 font-display text-lg md:text-xl uppercase shadow-solid rotate-6 animate-pulse flex items-center gap-2">
                    <span className="text-brand-red">🔥</span> LATEST UPDATE
                  </div>
-                 <AnimeCard provider={params.provider} anime={homeData.ongoing[0]} isEpisode={true} />
+                 <AnimeCard provider={params.provider} anime={homeData.ongoing[0]} isEpisode={getIsEpisode(homeData.ongoing[0].slug)} isNew={true} />
                </div>
              )}
            </div>
@@ -69,7 +86,7 @@ export default async function Home({ params }: { params: { provider: string } })
         
         <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-4 md:gap-6">
           {homeData.ongoing.slice(1, 11).map(anime => (
-            <AnimeCard provider={params.provider} key={anime.slug} anime={anime} isEpisode={true} />
+            <AnimeCard provider={params.provider} key={anime.slug} anime={anime} isEpisode={getIsEpisode(anime.slug)} isNew={true} />
           ))}
         </div>
 
@@ -81,44 +98,48 @@ export default async function Home({ params }: { params: { provider: string } })
       </section>
 
       {/* Schedule Section */}
-      <section>
-        <div className="flex items-end justify-between mb-8 border-b-4 border-brand-dark pb-2">
-          <h2 className="font-display text-4xl md:text-5xl uppercase flex items-center gap-4">
-            <span className="w-4 h-4 border-4 border-brand-dark bg-transparent inline-block"></span>
-            SCHEDULE
-          </h2>
-          <Link href={`/${params.provider}/schedule`} className="font-mono text-sm font-bold uppercase hover:text-brand-red transition-colors flex items-center gap-1">
-            FULL SCHEDULE <span className="text-xl leading-none">&rarr;</span>
-          </Link>
-        </div>
-        
-        <ScheduleTabs schedule={schedule} />
-      </section>
+      {schedule && schedule.length > 0 && (
+        <section>
+          <div className="flex items-end justify-between mb-8 border-b-4 border-brand-dark pb-2">
+            <h2 className="font-display text-4xl md:text-5xl uppercase flex items-center gap-4">
+              <span className="w-4 h-4 border-4 border-brand-dark bg-transparent inline-block"></span>
+              SCHEDULE
+            </h2>
+            <Link href={`/${params.provider}/schedule`} className="font-mono text-sm font-bold uppercase hover:text-brand-red transition-colors flex items-center gap-1">
+              FULL SCHEDULE <span className="text-xl leading-none">&rarr;</span>
+            </Link>
+          </div>
+          
+          <ScheduleTabs schedule={schedule} />
+        </section>
+      )}
 
       {/* Complete Section */}
-      <section>
-        <div className="flex items-end justify-between mb-8 border-b-4 border-brand-dark pb-2">
-          <h2 className="font-display text-4xl md:text-5xl uppercase flex items-center gap-4">
-            <span className="w-4 h-4 bg-brand-dark inline-block"></span>
-            COMPLETE
-          </h2>
-          <Link href={`/${params.provider}/complete`} className="font-mono text-sm font-bold uppercase hover:text-brand-red transition-colors flex items-center gap-1">
-            VIEW ALL <span className="text-xl leading-none">&rarr;</span>
-          </Link>
-        </div>
-        
-        <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-4 md:gap-6">
-          {homeData.complete.slice(0, 10).map(anime => (
-            <AnimeCard provider={params.provider} key={anime.slug} anime={anime} />
-          ))}
-        </div>
+      {homeData.complete && homeData.complete.length > 0 && (
+        <section>
+          <div className="flex items-end justify-between mb-8 border-b-4 border-brand-dark pb-2">
+            <h2 className="font-display text-4xl md:text-5xl uppercase flex items-center gap-4">
+              <span className="w-4 h-4 bg-brand-dark inline-block"></span>
+              COMPLETE
+            </h2>
+            <Link href={`/${params.provider}/complete`} className="font-mono text-sm font-bold uppercase hover:text-brand-red transition-colors flex items-center gap-1">
+              VIEW ALL <span className="text-xl leading-none">&rarr;</span>
+            </Link>
+          </div>
+          
+          <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-4 md:gap-6">
+            {homeData.complete.slice(0, 10).map(anime => (
+              <AnimeCard provider={params.provider} key={anime.slug} anime={anime} />
+            ))}
+          </div>
 
-        <div className="mt-10 text-center">
-          <Link href={`/${params.provider}/complete`} className="manga-button text-xl px-12 py-4 shadow-solid inline-flex items-center gap-3">
-            SEE MORE COMPLETE <span className="text-2xl leading-none">&rarr;</span>
-          </Link>
-        </div>
-      </section>
+          <div className="mt-10 text-center">
+            <Link href={`/${params.provider}/complete`} className="manga-button text-xl px-12 py-4 shadow-solid inline-flex items-center gap-3">
+              SEE MORE COMPLETE <span className="text-2xl leading-none">&rarr;</span>
+            </Link>
+          </div>
+        </section>
+      )}
 
       {/* Genres Section */}
       <section className="bg-brand-white border-4 border-brand-dark p-8 shadow-[8px_8px_0px_0px_rgba(10,12,16,1)] relative overflow-hidden">

@@ -50,7 +50,9 @@ export function EpisodeCountdown({ title }: CountdownProps) {
 
     // Clean title for better search results, same logic as HDImage
     const cleanTitle = title
+      .replace(/Subtitle Indonesia/gi, "")
       .replace(/Sub Indo/gi, "")
+      .replace(/Episode \d+/gi, "")
       .replace(/Season \d+/gi, "")
       .replace(/S\d+/gi, "")
       .replace(/\(TV\)/gi, "")

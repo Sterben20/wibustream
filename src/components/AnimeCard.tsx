@@ -4,17 +4,23 @@ import { AnimeBasic } from '@/lib/api';
 import { cn } from '@/lib/utils';
 import { Play } from 'lucide-react';
 import { DynamicRating } from './DynamicRating';
+import { WatchedBadge } from './WatchedBadge';
+import { WatchlistButton } from './WatchlistButton';
 
 interface AnimeCardProps {
   anime: AnimeBasic;
   provider: string;
   className?: string;
   isEpisode?: boolean;
+  isNew?: boolean;
 }
 
-export function AnimeCard({ anime, provider, className, isEpisode = false }: AnimeCardProps) {
+export function AnimeCard({ anime, provider, className, isEpisode = false, isNew = false }: AnimeCardProps) {
   // Determine if it's an episode or anime link
-  const linkHref = isEpisode ? `/${provider}/watch/${anime.slug}` : `/${provider}/detail/${anime.slug}`;
+  const isSearchFallback = anime.slug.startsWith('SEARCH:');
+  const linkHref = isSearchFallback 
+    ? `/${provider}/search?q=${encodeURIComponent(anime.slug.replace('SEARCH:', ''))}`
+    : `/${provider}/${isEpisode ? 'watch' : 'detail'}/${anime.slug}`;
 
   return (
     <Link href={linkHref} className={cn("group block relative w-full", className)}>
@@ -30,8 +36,15 @@ export function AnimeCard({ anime, provider, className, isEpisode = false }: Ani
           sizes="(max-width: 768px) 50vw, (max-width: 1200px) 33vw, 20vw"
         />
         
+        {/* Watchlist Button */}
+        <div className="absolute top-2 right-2 z-30 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+          <WatchlistButton anime={{ ...anime, provider }} iconOnly={true} />
+        </div>
+        
         {/* Status/Episode Badge */}
-        <div className="absolute top-2 left-2 z-20 flex flex-col gap-1">
+        <div className="absolute top-2 left-2 z-20 flex flex-col gap-1 items-start">
+          {/* Watched Badge (Only for episodes) */}
+          {isEpisode && <WatchedBadge episodeSlug={anime.slug} />}
           {anime.status && (
             <div className={cn(
               "manga-tag shadow-solid text-white",
@@ -45,7 +58,7 @@ export function AnimeCard({ anime, provider, className, isEpisode = false }: Ani
               <div className="manga-tag bg-brand-white shadow-solid text-brand-dark">
                 {anime.episode}
               </div>
-              {(anime.status?.toLowerCase() === 'ongoing' || isEpisode) && (
+              {(anime.status?.toLowerCase() === 'ongoing' || isEpisode || isNew) && (
                 <div className="manga-tag bg-brand-red shadow-solid text-brand-white animate-pulse">
                   NEW
                 </div>

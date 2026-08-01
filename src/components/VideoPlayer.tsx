@@ -1,18 +1,38 @@
 "use client";
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { api } from '@/lib/api';
 import { cn } from '@/lib/utils';
-import { MonitorPlay, Loader2 } from 'lucide-react';
+import { MonitorPlay, Loader2, Maximize } from 'lucide-react';
 
 interface VideoPlayerProps {
-  servers: { serverId: string; quality: string }[];
+  servers: { serverId: string; quality: string; url?: string }[];
 }
 
 export function VideoPlayer({ servers }: VideoPlayerProps) {
   const [activeServer, setActiveServer] = useState(servers[0]?.serverId || '');
   const [iframeUrl, setIframeUrl] = useState('');
   const [loading, setLoading] = useState(false);
+  const containerRef = useRef<HTMLDivElement>(null);
+
+  const handleCustomFullscreen = async () => {
+    if (!containerRef.current) return;
+    try {
+      if (!document.fullscreenElement) {
+        await containerRef.current.requestFullscreen();
+        // @ts-expect-error: lock is not in standard DOM types yet
+        if (screen.orientation && screen.orientation.lock) {
+          // @ts-expect-error: lock is not in standard DOM types yet
+          screen.orientation.lock('landscape').catch(() => {});
+        }
+      } else {
+        await document.exitFullscreen();
+        if (screen.orientation && screen.orientation.unlock) {
+          screen.orientation.unlock();
+        }
+      }
+    } catch {}
+  };
 
   useEffect(() => {
     if (!activeServer) return;
@@ -30,7 +50,38 @@ export function VideoPlayer({ servers }: VideoPlayerProps) {
     };
 
     fetchUrl();
-  }, [activeServer]);
+  }, [activeServer, servers]);
+
+  // Handle auto-rotate to landscape on mobile when entering fullscreen
+  useEffect(() => {
+    const handleFullscreenChange = () => {
+      try {
+        if (document.fullscreenElement) {
+          // Entered fullscreen, attempt to lock to landscape
+          // @ts-expect-error: lock is not in standard DOM types yet
+          if (screen.orientation && screen.orientation.lock) {
+            // @ts-expect-error: lock is not in standard DOM types yet
+            screen.orientation.lock('landscape').catch(() => {
+              // Ignore errors (e.g. not supported on iOS Safari or no user gesture)
+            });
+          }
+        } else {
+          // Exited fullscreen, unlock orientation
+          if (screen.orientation && screen.orientation.unlock) {
+            screen.orientation.unlock();
+          }
+        }
+      } catch {}
+    };
+
+    document.addEventListener('fullscreenchange', handleFullscreenChange);
+    document.addEventListener('webkitfullscreenchange', handleFullscreenChange); // For older Safari
+    
+    return () => {
+      document.removeEventListener('fullscreenchange', handleFullscreenChange);
+      document.removeEventListener('webkitfullscreenchange', handleFullscreenChange);
+    };
+  }, []);
 
   if (!servers || servers.length === 0) {
     return (
@@ -43,7 +94,7 @@ export function VideoPlayer({ servers }: VideoPlayerProps) {
   return (
     <div className="flex flex-col gap-4">
       {/* Video Container */}
-      <div className="w-full aspect-video bg-brand-dark relative border-4 border-brand-dark shadow-[8px_8px_0px_0px_rgba(10,12,16,1)] overflow-hidden group">
+      <div ref={containerRef} className="w-full aspect-video bg-brand-dark relative border-4 border-brand-dark shadow-[8px_8px_0px_0px_rgba(10,12,16,1)] overflow-hidden group">
         {loading ? (
           <div className="absolute inset-0 flex flex-col items-center justify-center bg-brand-dark z-20 text-white font-mono gap-4">
              <Loader2 size={32} className="animate-spin text-brand-red" />
@@ -68,10 +119,10 @@ export function VideoPlayer({ servers }: VideoPlayerProps) {
       </div>
 
       {/* Server Selection */}
-      <div className="flex flex-wrap gap-2 mt-4 bg-brand-white p-4 border-4 border-brand-dark shadow-[4px_4px_0px_0px_rgba(10,12,16,1)] relative">
+      <div className="flex flex-wrap items-center gap-2 mt-4 bg-brand-white p-4 border-4 border-brand-dark shadow-[4px_4px_0px_0px_rgba(10,12,16,1)] relative">
         <div className="absolute inset-0 crosshair-pattern opacity-5 pointer-events-none"></div>
-        <span className="font-display text-xl uppercase mr-4 relative z-10 flex items-center">SERVERS:</span>
-        <div className="flex flex-wrap gap-2 relative z-10">
+        <span className="font-display text-xl uppercase mr-2 relative z-10 flex items-center">SERVERS:</span>
+        <div className="flex flex-wrap gap-2 relative z-10 flex-1">
           {servers.map((server) => (
             <button
               key={server.serverId}
@@ -87,6 +138,12 @@ export function VideoPlayer({ servers }: VideoPlayerProps) {
             </button>
           ))}
         </div>
+        <button 
+          onClick={handleCustomFullscreen}
+          className="ml-auto relative z-10 font-mono text-xs font-bold uppercase px-4 py-2 border-2 bg-brand-dark text-brand-light border-brand-dark hover:bg-brand-red hover:text-white hover:border-brand-red transition-all shadow-[2px_2px_0px_0px_rgba(10,12,16,1)] flex items-center gap-2"
+        >
+          <Maximize size={14} /> Fullscreen
+        </button>
       </div>
     </div>
   );

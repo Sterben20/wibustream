@@ -1,4 +1,4 @@
-import { getApi, Provider } from '@/lib/api';
+import { getApi, Provider, AnimeBasic } from '@/lib/api';
 import { AnimeCard } from '@/components/AnimeCard';
 
 export const metadata = {
@@ -15,8 +15,13 @@ export default async function SearchPage({
   const query = searchParams.q || '';
   const api = getApi(params.provider as Provider);
   
-  // Only fetch if query is valid, otherwise empty results
-  const results = query.length >= 3 ? await api.searchAnime(query) : [];
+  let results: AnimeBasic[] = [];
+  try {
+    results = query.length >= 3 ? await api.searchAnime(query) : [];
+  } catch (err) {
+    console.error("Search API Error:", err);
+    // results remains empty array
+  }
 
   return (
     <div className="container mx-auto px-4 py-8">
