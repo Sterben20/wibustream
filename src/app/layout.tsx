@@ -22,6 +22,7 @@ const jetbrainsMono = JetBrains_Mono({
 
 import NextTopLoader from 'nextjs-toploader';
 import { ThemeProvider } from "@/components/ThemeProvider";
+import { Analytics } from "@vercel/analytics/react";
 
 export const metadata: Metadata = {
   title: "WIBU - Anime Streaming",
@@ -46,6 +47,7 @@ export default function RootLayout({
             {children}
           </main>
           <Footer />
+          <Analytics />
         </ThemeProvider>
       </body>
     </html>
